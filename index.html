@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Nur — القرآن الكريم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c10;
+  --surface: #111318;
+  --card: #161a22;
+  --border: #1e2530;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: rgba(201,168,76,0.12);
+  --text: #e8e4d8;
+  --text-dim: #6a6560;
+  --text-mid: #a09888;
+  --green: #2a7c5e;
+  --green-light: #3aad84;
+  --radius: 16px;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Amiri', serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -5%, rgba(201,168,76,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 90% 90%, rgba(42,124,94,0.04) 0%, transparent 50%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── SCREENS ── */
+.screen { display:none; flex-direction:column; height:100%; position:relative; z-index:1; }
+.screen.active { display:flex; }
+
+/* ══════════════════════════════
+   HOME SCREEN
+══════════════════════════════ */
+.home-header {
+  padding: 28px 24px 20px;
+  text-align: center;
+}
+.home-logo {
+  font-family:'Cinzel',serif;
+  font-size:32px;
+  font-weight:600;
+  color:var(--gold);
+  letter-spacing:6px;
+}
+.home-logo-ar {
+  font-family:'Amiri Quran',serif;
+  font-size:18px;
+  color:var(--text-dim);
+  margin-top:4px;
+  letter-spacing:2px;
+}
+.home-date {
+  font-family:'Cinzel',serif;
+  font-size:11px;
+  color:var(--text-dim);
+  letter-spacing:1px;
+  margin-top:8px;
+}
+.home-divider {
+  width:60px; height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:16px auto;
+}
+
+.home-cards {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  justify-content: center;
+  max-height: 420px;
+  margin: auto 0;
+}
+
+.home-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.home-card::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%);
+  opacity:0;
+  transition:opacity 0.25s;
+}
+.home-card:hover::before, .home-card:active::before { opacity:1; }
+.home-card:hover { border-color:rgba(201,168,76,0.4); transform:translateY(-2px); }
+.home-card:active { transform:scale(0.98); }
+
+.card-icon {
+  width:56px; height:56px;
+  border-radius:16px;
+  background:var(--gold-dim);
+  border:1px solid rgba(201,168,76,0.25);
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px;
+  flex-shrink:0;
+}
+.card-text { flex:1; }
+.card-title {
+  font-family:'Cinzel',serif;
+  font-size:16px;
+  font-weight:600;
+  color:var(--text);
+  letter-spacing:1px;
+}
+.card-sub {
+  font-size:13px;
+  color:var(--text-dim);
+  margin-top:3px;
+}
+.card-arabic {
+  font-family:'Amiri Quran',serif;
+  font-size:22px;
+  color:var(--gold);
+  opacity:0.6;
+}
+
+.khatam-progress {
+  margin: 0 20px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px 20px;
+}
+.khatam-label {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:10px;
+}
+.khatam-label span:first-child {
+  font-family:'Cinzel',serif; font-size:11px;
+  color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;
+}
+.khatam-label span:last-child { font-size:13px; color:var(--gold); }
+.progress-bar {
+  height:4px; background:var(--border); border-radius:2px; overflow:hidden;
+}
+.progress-fill {
+  height:100%;
+  background:linear-gradient(90deg, var(--green), var(--gold));
+  border-radius:2px;
+  transition:width 0.6s ease;
+}
+
+/* ══════════════════════════════
+   JUZ SCREEN
+══════════════════════════════ */
+.screen-header {
+  padding:16px 20px;
+  display:flex; align-items:center; gap:14px;
+  border-bottom:1px solid var(--border);
+  background:rgba(10,12,16,0.9);
+  backdrop-filter:blur(20px);
+  position:sticky; top:0; z-index:10; flex-shrink:0;
+}
+.back-btn {
+  width:36px; height:36px;
+  border-radius:10px;
+  background:var(--card); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:16px; color:var(--text-mid);
+  transition:all 0.2s; flex-shrink:0;
+}
+.back-btn:hover { border-color:var(--gold); color:var(--gold); }
+.screen-title {
+  font-family:'Cinzel',serif;
+  font-size:15px; font-weight:600;
+  letter-spacing:2px; color:var(--text);
+  text-transform:uppercase;
+}
+.screen-subtitle { font-size:12px; color:var(--text-dim); margin-top:1px; }
+
+.scroll-area {
+  flex:1; overflow-y:auto; padding:16px 20px;
+  -webkit-overflow-scrolling:touch;
+}
+
+.juz-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.juz-item {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:16px 14px;
+  cursor:pointer; transition:all 0.2s;
+  position:relative; overflow:hidden;
+}
+.juz-item:hover { border-color:rgba(201,168,76,0.4); transform:translateY(-1px); }
+.juz-item.completed { border-color:rgba(58,173,132,0.4); }
+.juz-item.completed::after {
+  content:'✦';
+  position:absolute; top:8px; right:10px;
+  color:var(--green-light); font-size:10px;
+}
+.juz-num {
+  font-family:'Cinzel',serif;
+  font-size:22px; font-weight:600; color:var(--gold);
+}
+.juz-name { font-size:13px; color:var(--text-mid); margin-top:2px; }
+.juz-info { font-family:'Cinzel',serif; font-size:10px; color:var(--text-dim); margin-top:6px; letter-spacing:0.5px; }
+
+/* ══════════════════════════════
+   SURAH LIST SCREEN
+══════════════════════════════ */
+.surah-list { display:flex; flex-direction:column; gap:8px; }
+.surah-item {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:14px 16px;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:all 0.2s;
+}
+.surah-item:hover { border-color:rgba(201,168,76,0.35); }
+.surah-num-badge {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--gold-dim); border:1px solid rgba(201,168,76,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif; font-size:13px; color:var(--gold);
+  font-weight:600; flex-shrink:0;
+}
+.surah-info-text { flex:1; }
+.surah-name-en { font-family:'Cinzel',serif; font-size:14px; color:var(--text); letter-spacing:0.5px; }
+.surah-meta-row { display:flex; gap:10px; margin-top:3px; }
+.surah-tag {
+  font-size:10px; color:var(--text-dim);
+  font-family:'Cinzel',serif; letter-spacing:0.5px;
+}
+.surah-name-ar { font-family:'Amiri Quran',serif; font-size:20px; color:var(--gold); opacity:0.7; }
+
+/* ══════════════════════════════
+   READING SCREEN
+══════════════════════════════ */
+.reading-header {
+  padding:12px 16px;
+  display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid var(--border);
+  background:rgba(10,12,16,0.95);
+  backdrop-filter:blur(20px);
+  flex-shrink:0; z-index:10;
+}
+.reading-title { flex:1; }
+.reading-title-main { font-family:'Cinzel',serif; font-size:14px; color:var(--text); letter-spacing:1px; }
+.reading-title-sub { font-size:11px; color:var(--text-dim); margin-top:1px; }
+
+/* Audio Player Bar */
+.audio-bar {
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:10px 16px;
+  flex-shrink:0;
+}
+.audio-bar-top {
+  display:flex; align-items:center; gap:10px; margin-bottom:8px;
+}
+.audio-now-playing {
+  flex:1; font-size:12px; color:var(--text-mid);
+  font-family:'Cinzel',serif; letter-spacing:0.5px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.audio-controls { display:flex; gap:8px; align-items:center; }
+.audio-btn {
+  width:34px; height:34px; border-radius:10px;
+  background:var(--card); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:14px; color:var(--text-mid);
+  transition:all 0.2s;
+}
+.audio-btn:hover { border-color:var(--gold); color:var(--gold); }
+.audio-btn.play-main {
+  width:42px; height:42px; border-radius:12px;
+  background:var(--gold-dim); border-color:rgba(201,168,76,0.4);
+  color:var(--gold); font-size:16px;
+}
+.audio-btn.play-main:hover { background:rgba(201,168,76,0.25); }
+.audio-progress-row { display:flex; align-items:center; gap:8px; }
+.audio-time { font-family:'Cinzel',serif; font-size:10px; color:var(--text-dim); width:28px; }
+.audio-progress-bar {
+  flex:1; height:3px; background:var(--border);
+  border-radius:2px; cursor:pointer; position:relative;
+}
+.audio-progress-fill {
+  height:100%; background:linear-gradient(90deg,var(--green),var(--gold));
+  border-radius:2px; width:0%; transition:width 0.3s;
+}
+
+.reading-scroll { flex:1; overflow-y:auto; padding:0 16px 16px; -webkit-overflow-scrolling:touch; }
+
+.bismillah-text {
+  text-align:center; padding:20px 0 14px;
+  font-family:'Amiri Quran',serif; font-size:28px;
+  color:var(--gold); line-height:1.8;
+}
+
+.ayah-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:16px; margin-bottom:10px;
+  transition:all 0.2s;
+}
+.ayah-card.active-ayah {
+  border-color:var(--gold);
+  background:rgba(201,168,76,0.05);
+  box-shadow:0 0 20px rgba(201,168,76,0.08);
+}
+.ayah-top {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:12px;
+}
+.ayah-num {
+  width:30px; height:30px; border-radius:50%;
+  background:var(--gold-dim); border:1px solid rgba(201,168,76,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif; font-size:11px; color:var(--gold); font-weight:600;
+}
+.ayah-acts { display:flex; gap:6px; }
+.ayah-act {
+  width:28px; height:28px; border-radius:8px;
+  background:transparent; border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:12px; color:var(--text-dim);
+  transition:all 0.2s;
+}
+.ayah-act:hover { border-color:var(--gold); color:var(--gold); }
+.ayah-act.bk-active { border-color:var(--green-light); color:var(--green-light); }
+
+.ayah-arabic {
+  font-family:'Amiri Quran',serif; font-size:22px;
+  line-height:2.1; color:var(--text); text-align:right;
+  direction:rtl; margin-bottom:10px;
+}
+.ayah-trans {
+  font-size:13px; line-height:1.7; color:var(--text-mid);
+  font-style:italic; border-top:1px solid var(--border); padding-top:8px;
+}
+
+/* Loading */
+.loading {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding:60px 20px; gap:14px;
+}
+.loading-ring {
+  width:44px; height:44px; border-radius:50%;
+  border:2px solid var(--border); border-top-color:var(--gold);
+  animation:spin 0.8s linear infinite;
+}
+.loading-text { font-family:'Cinzel',serif; font-size:12px; color:var(--text-dim); letter-spacing:1px; }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:90px; left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--card); border:1px solid var(--gold);
+  border-radius:20px; padding:9px 18px;
+  font-size:12px; color:var(--gold);
+  font-family:'Cinzel',serif; letter-spacing:0.5px;
+  opacity:0; transition:all 0.3s; z-index:999;
+  white-space:nowrap;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* Khatam Screen */
+.khatam-header-info {
+  margin:16px 20px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:16px; padding:20px;
+}
+.khatam-big-progress {
+  text-align:center; margin-bottom:16px;
+}
+.khatam-percent {
+  font-family:'Cinzel',serif; font-size:42px;
+  font-weight:600; color:var(--gold);
+}
+.khatam-percent-label {
+  font-family:'Cinzel',serif; font-size:11px;
+  color:var(--text-dim); letter-spacing:1px; margin-top:2px;
+}
+.khatam-bar {
+  height:6px; background:var(--border); border-radius:3px; overflow:hidden;
+}
+.khatam-bar-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--green),var(--gold));
+  border-radius:3px; transition:width 0.8s ease;
+}
+.khatam-stats {
+  display:flex; gap:0; margin-top:14px;
+  border-top:1px solid var(--border); padding-top:14px;
+}
+.khatam-stat { flex:1; text-align:center; }
+.khatam-stat + .khatam-stat { border-left:1px solid var(--border); }
+.khatam-stat-val { font-family:'Cinzel',serif; font-size:20px; color:var(--text); }
+.khatam-stat-lbl { font-family:'Cinzel',serif; font-size:10px; color:var(--text-dim); letter-spacing:0.5px; margin-top:2px; }
+
+.juz-khatam-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; padding:0 20px 20px; }
+.juz-khatam-cell {
+  aspect-ratio:1; border-radius:10px;
+  background:var(--card); border:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor:pointer; transition:all 0.2s; font-family:'Cinzel',serif;
+}
+.juz-khatam-cell.done {
+  background:rgba(42,124,94,0.15); border-color:rgba(58,173,132,0.4);
+}
+.juz-khatam-cell-num { font-size:14px; font-weight:600; color:var(--gold); }
+.juz-khatam-cell-check { font-size:12px; color:var(--green-light); margin-top:2px; }
+.juz-khatam-cell:not(.done) .juz-khatam-cell-check { opacity:0.15; color:var(--text-dim); }
+
+.reset-btn {
+  margin:0 20px 20px;
+  background:transparent; border:1px solid var(--border);
+  border-radius:12px; padding:12px;
+  color:var(--text-dim); font-family:'Cinzel',serif;
+  font-size:12px; letter-spacing:1px; cursor:pointer;
+  text-align:center; transition:all 0.2s; width:calc(100% - 40px);
+}
+.reset-btn:hover { border-color:#c0392b; color:#c0392b; }
+
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HOME SCREEN ══════════ -->
+<div class="screen active" id="screen-home">
+  <div class="home-header">
+    <div class="home-logo">NŪR</div>
+    <div class="home-logo-ar">نور القرآن الكريم</div>
+    <div class="home-divider"></div>
+    <div class="home-date" id="homeDate"></div>
+  </div>
+
+  <div class="home-cards">
+    <div class="home-card" onclick="goTo('screen-juz')">
+      <div class="card-icon">📚</div>
+      <div class="card-text">
+        <div class="card-title">JUZ INDEX</div>
+        <div class="card-sub">Browse all 30 Juz of the Quran</div>
+      </div>
+      <div class="card-arabic">جزء</div>
+    </div>
+    <div class="home-card" onclick="goTo('screen-surah')">
+      <div class="card-icon">📖</div>
+      <div class="card-text">
+        <div class="card-title">SURAH INDEX</div>
+        <div class="card-sub">All 114 Surahs with full reading</div>
+      </div>
+      <div class="card-arabic">سورة</div>
+    </div>
+    <div class="home-card" onclick="goTo('screen-khatam')">
+      <div class="card-icon">⭐</div>
+      <div class="card-text">
+        <div class="card-title">KHATAM AL-QURAN</div>
+        <div class="card-sub">Track your full Quran completion</div>
+      </div>
+      <div class="card-arabic">ختم</div>
+    </div>
+  </div>
+
+  <div class="khatam-progress" style="margin-bottom:24px">
+    <div class="khatam-label">
+      <span>KHATAM PROGRESS</span>
+      <span id="homeKhatamPct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="homeKhatamBar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ JUZ LIST SCREEN ══════════ -->
+<div class="screen" id="screen-juz">
+  <div class="screen-header">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div>
+      <div class="screen-title">JUZ INDEX</div>
+      <div class="screen-subtitle">30 Parts of the Holy Quran</div>
+    </div>
+  </div>
+  <div class="scroll-area">
+    <div class="juz-grid" id="juzGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════ SURAH LIST SCREEN ══════════ -->
+<div class="screen" id="screen-surah">
+  <div class="screen-header">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div>
+      <div class="screen-title">SURAH INDEX</div>
+      <div class="screen-subtitle">114 Surahs of the Holy Quran</div>
+    </div>
+  </div>
+  <div class="scroll-area">
+    <div class="surah-list" id="surahList"></div>
+  </div>
+</div>
+
+<!-- ══════════ KHATAM SCREEN ══════════ -->
+<div class="screen" id="screen-khatam">
+  <div class="screen-header">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div>
+      <div class="screen-title">KHATAM AL-QURAN</div>
+      <div class="screen-subtitle">Track your complete Quran reading</div>
+    </div>
+  </div>
+  <div class="scroll-area" style="padding:0">
+    <div class="khatam-header-info">
+      <div class="khatam-big-progress">
+        <div class="khatam-percent" id="khatamPct">0%</div>
+        <div class="khatam-percent-label">COMPLETED</div>
+      </div>
+      <div class="khatam-bar">
+        <div class="khatam-bar-fill" id="khatamBarFill" style="width:0%"></div>
+      </div>
+      <div class="khatam-stats">
+        <div class="khatam-stat">
+          <div class="khatam-stat-val" id="khatamDone">0</div>
+          <div class="khatam-stat-lbl">JUZ DONE</div>
+        </div>
+        <div class="khatam-stat">
+          <div class="khatam-stat-val" id="khatamLeft">30</div>
+          <div class="khatam-stat-lbl">REMAINING</div>
+        </div>
+        <div class="khatam-stat">
+          <div class="khatam-stat-val" id="khatamCount">0</div>
+          <div class="khatam-stat-lbl">TIMES</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 20px 10px">
+      <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--text-dim);letter-spacing:1px;margin-bottom:10px">TAP JUZ TO MARK AS READ</div>
+    </div>
+    <div class="juz-khatam-grid" id="juzKhatamGrid"></div>
+    <button class="reset-btn" onclick="resetKhatam()">RESET KHATAM PROGRESS</button>
+  </div>
+</div>
+
+<!-- ══════════ READING SCREEN ══════════ -->
+<div class="screen" id="screen-reading">
+  <div class="reading-header">
+    <div class="back-btn" onclick="stopAndBack()">←</div>
+    <div class="reading-title">
+      <div class="reading-title-main" id="readingTitle">Loading...</div>
+      <div class="reading-title-sub" id="readingSubtitle"></div>
+    </div>
+  </div>
+
+  <div class="reading-scroll" id="readingScroll">
+    <div class="loading">
+      <div class="loading-ring"></div>
+      <div class="loading-text">LOADING...</div>
+    </div>
+  </div>
+
+  <!-- Audio Player -->
+  <div class="audio-bar">
+    <div class="audio-bar-top">
+      <div class="audio-now-playing" id="audioLabel">No ayah playing</div>
+      <div class="audio-controls">
+        <div class="audio-btn" onclick="prevAyah()" title="Previous">⏮</div>
+        <div class="audio-btn play-main" id="playBtn" onclick="togglePlay()">▶</div>
+        <div class="audio-btn" onclick="nextAyah()" title="Next">⏭</div>
+      </div>
+    </div>
+    <div class="audio-progress-row">
+      <div class="audio-time" id="audioTime">0:00</div>
+      <div class="audio-progress-bar" onclick="seekAudio(event)">
+        <div class="audio-progress-fill" id="audioFill"></div>
+      </div>
+      <div class="audio-time" id="audioDur" style="text-align:right">0:00</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const JUZ_DATA = [
+  {n:1,name:"Alif Lam Meem",start:"Al-Fatihah 1",surahs:"1-2"},
+  {n:2,name:"Sayaqool",start:"Al-Baqarah 142",surahs:"2"},
+  {n:3,name:"Tilkal Rusul",start:"Al-Baqarah 253",surahs:"2-3"},
+  {n:4,name:"Lan Tanaloo",start:"Al-Imran 92",surahs:"3-4"},
+  {n:5,name:"Wal Muhsanat",start:"An-Nisa 24",surahs:"4"},
+  {n:6,name:"La Yuhibbullah",start:"An-Nisa 148",surahs:"4-5"},
+  {n:7,name:"Wa Iza Samiu",start:"Al-Maidah 82",surahs:"5-6"},
+  {n:8,name:"Wa Lau Annana",start:"Al-An'am 111",surahs:"6-7"},
+  {n:9,name:"Qalal Malao",start:"Al-A'raf 88",surahs:"7-8"},
+  {n:10,name:"Wa Alamu",start:"Al-Anfal 41",surahs:"8-9"},
+  {n:11,name:"Yatazeroon",start:"At-Tawbah 94",surahs:"9-11"},
+  {n:12,name:"Wa Mamin Dabbah",start:"Hud 6",surahs:"11-12"},
+  {n:13,name:"Wa Ma Ubarri'u",start:"Yusuf 53",surahs:"12-14"},
+  {n:14,name:"Rubama",start:"Al-Hijr 1",surahs:"15-16"},
+  {n:15,name:"Subhanallazi",start:"Al-Isra 1",surahs:"17-18"},
+  {n:16,name:"Qal Alam",start:"Al-Kahf 75",surahs:"18-20"},
+  {n:17,name:"Aqtarabo",start:"Al-Anbiya 1",surahs:"21-22"},
+  {n:18,name:"Qad Aflaha",start:"Al-Muminun 1",surahs:"23-25"},
+  {n:19,name:"Wa Qalallazina",start:"Al-Furqan 21",surahs:"25-27"},
+  {n:20,name:"Amman Khalaq",start:"An-Naml 56",surahs:"27-29"},
+  {n:21,name:"Utlu Ma Oohi",start:"Al-Ankabut 46",surahs:"29-33"},
+  {n:22,name:"Wa Manyaqnut",start:"Al-Ahzab 31",surahs:"33-36"},
+  {n:23,name:"Wa Mali",start:"Ya-Sin 28",surahs:"36-39"},
+  {n:24,name:"Faman Azlam",start:"Az-Zumar 32",surahs:"39-41"},
+  {n:25,name:"Elahe Yuruddo",start:"Fussilat 47",surahs:"41-45"},
+  {n:26,name:"Ha Meem",start:"Al-Ahqaf 1",surahs:"46-51"},
+  {n:27,name:"Qala Fama Khatbukum",start:"Adh-Dhariyat 31",surahs:"51-57"},
+  {n:28,name:"Qad Sami Allah",start:"Al-Mujadila 1",surahs:"58-66"},
+  {n:29,name:"Tabarakallazi",start:"Al-Mulk 1",surahs:"67-77"},
+  {n:30,name:"Amma Yatasa'aloon",start:"An-Naba 1",surahs:"78-114"},
+];
+
+// Juz -> Surah mapping (first surah of each juz)
+const JUZ_START_SURAH = [1,2,2,3,4,4,5,6,7,8,9,11,12,15,17,18,21,23,25,27,29,33,36,39,41,46,51,58,67,78];
+
+// ── STATE ──
+let allSurahs = [];
+let currentAyahs = [];
+let currentTrans = [];
+let currentAyahIdx = 0;
+let audioEl = new Audio();
+let isPlaying = false;
+let bookmarks = JSON.parse(localStorage.getItem('nur_bookmarks') || '[]');
+let khatamData = JSON.parse(localStorage.getItem('nur_khatam') || '{"juz":[],"count":0}');
+let screenStack = ['screen-home'];
+let readingMode = ''; // 'surah' or 'juz'
+let currentJuzNum = 0;
+
+// ── NAVIGATION ──
+function goTo(screenId) {
+  document.querySelector('.screen.active').classList.remove('active');
+  document.getElementById(screenId).classList.add('active');
+  screenStack.push(screenId);
+}
+function goBack() {
+  screenStack.pop();
+  const prev = screenStack[screenStack.length - 1];
+  document.querySelector('.screen.active').classList.remove('active');
+  document.getElementById(prev).classList.add('active');
+}
+function stopAndBack() {
+  audioEl.pause();
+  audioEl.src = '';
+  isPlaying = false;
+  document.getElementById('playBtn').textContent = '▶';
+  goBack();
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── INIT ──
+async function init() {
+  // Date
+  const d = new Date();
+  document.getElementById('homeDate').textContent =
+    d.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'}).toUpperCase();
+
+  updateHomeKhatam();
+
+  try {
+    const res = await fetch('https://api.alquran.cloud/v1/surah');
+    const data = await res.json();
+    allSurahs = data.data;
+    buildJuzGrid();
+    buildSurahList();
+    buildKhatamGrid();
+  } catch(e) {
+    showToast('Check internet connection');
+  }
+}
+
+// ── JUZ GRID ──
+function buildJuzGrid() {
+  const grid = document.getElementById('juzGrid');
+  grid.innerHTML = '';
+  JUZ_DATA.forEach(j => {
+    const done = khatamData.juz.includes(j.n);
+    const div = document.createElement('div');
+    div.className = 'juz-item' + (done ? ' completed' : '');
+    div.innerHTML = `
+      <div class="juz-num">${j.n}</div>
+      <div class="juz-name">${j.name}</div>
+      <div class="juz-info">STARTS: ${j.start}</div>
+    `;
+    div.onclick = () => openJuz(j.n);
+    grid.appendChild(div);
+  });
+}
+
+// ── SURAH LIST ──
+function buildSurahList() {
+  const list = document.getElementById('surahList');
+  list.innerHTML = '';
+  allSurahs.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'surah-item';
+    div.innerHTML = `
+      <div class="surah-num-badge">${s.number}</div>
+      <div class="surah-info-text">
+        <div class="surah-name-en">${s.englishName}</div>
+        <div class="surah-meta-row">
+          <span class="surah-tag">${s.numberOfAyahs} AYAHS</span>
+          <span class="surah-tag">·</span>
+          <span class="surah-tag">${s.revelationType.toUpperCase()}</span>
+        </div>
+      </div>
+      <div class="surah-name-ar">${s.name}</div>
+    `;
+    div.onclick = () => openSurah(s.number);
+    list.appendChild(div);
+  });
+}
+
+// ── KHATAM GRID ──
+function buildKhatamGrid() {
+  const grid = document.getElementById('juzKhatamGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 30; i++) {
+    const done = khatamData.juz.includes(i);
+    const cell = document.createElement('div');
+    cell.className = 'juz-khatam-cell' + (done ? ' done' : '');
+    cell.innerHTML = `<div class="juz-khatam-cell-num">${i}</div><div class="juz-khatam-cell-check">✦</div>`;
+    cell.onclick = () => toggleKhatamJuz(i);
+    grid.appendChild(cell);
+  }
+  updateKhatamScreen();
+}
+
+function toggleKhatamJuz(n) {
+  const idx = khatamData.juz.indexOf(n);
+  if (idx >= 0) {
+    khatamData.juz.splice(idx, 1);
+    showToast(`Juz ${n} unmarked`);
+  } else {
+    khatamData.juz.push(n);
+    showToast(`Juz ${n} marked complete ✦`);
+    if (khatamData.juz.length === 30) {
+      khatamData.count++;
+      khatamData.juz = [];
+      showToast(`🎉 Khatam #${khatamData.count} complete! Alhamdulillah!`);
+    }
+  }
+  saveKhatam();
+  buildKhatamGrid();
+  buildJuzGrid();
+  updateHomeKhatam();
+}
+
+function updateKhatamScreen() {
+  const done = khatamData.juz.length;
+  const pct = Math.round((done / 30) * 100);
+  document.getElementById('khatamPct').textContent = pct + '%';
+  document.getElementById('khatamBarFill').style.width = pct + '%';
+  document.getElementById('khatamDone').textContent = done;
+  document.getElementById('khatamLeft').textContent = 30 - done;
+  document.getElementById('khatamCount').textContent = khatamData.count;
+}
+
+function updateHomeKhatam() {
+  const done = khatamData.juz.length;
+  const pct = Math.round((done / 30) * 100);
+  document.getElementById('homeKhatamPct').textContent = pct + '%';
+  document.getElementById('homeKhatamBar').style.width = pct + '%';
+}
+
+function resetKhatam() {
+  if (!confirm('Reset all Khatam progress?')) return;
+  khatamData = { juz: [], count: 0 };
+  saveKhatam();
+  buildKhatamGrid();
+  updateHomeKhatam();
+  showToast('Progress reset');
+}
+
+function saveKhatam() {
+  localStorage.setItem('nur_khatam', JSON.stringify(khatamData));
+}
+
+// ── OPEN SURAH ──
+async function openSurah(num) {
+  readingMode = 'surah';
+  const surah = allSurahs.find(s => s.number === num);
+  document.getElementById('readingTitle').textContent = surah ? `${surah.englishName} — ${surah.name}` : `Surah ${num}`;
+  document.getElementById('readingSubtitle').textContent = surah ? `${surah.numberOfAyahs} Ayahs · ${surah.revelationType}` : '';
+  goTo('screen-reading');
+  await loadReading(num, null);
+}
+
+// ── OPEN JUZ ──
+async function openJuz(juzNum) {
+  readingMode = 'juz';
+  currentJuzNum = juzNum;
+  const juz = JUZ_DATA[juzNum - 1];
+  document.getElementById('readingTitle').textContent = `Juz ${juzNum} — ${juz.name}`;
+  document.getElementById('readingSubtitle').textContent = `Starts: ${juz.start}`;
+  goTo('screen-reading');
+  await loadReading(null, juzNum);
+}
+
+// ── LOAD READING ──
+async function loadReading(surahNum, juzNum) {
+  const scroll = document.getElementById('readingScroll');
+  scroll.innerHTML = `<div class="loading"><div class="loading-ring"></div><div class="loading-text">LOADING AYAHS...</div></div>`;
+  currentAyahs = [];
+  currentTrans = [];
+  currentAyahIdx = 0;
+  audioEl.pause(); audioEl.src = ''; isPlaying = false;
+  document.getElementById('playBtn').textContent = '▶';
+  document.getElementById('audioLabel').textContent = 'No ayah playing';
+
+  try {
+    let ayahsRaw = [], transRaw = [];
+
+    if (surahNum) {
+      const [ar, en] = await Promise.all([
+        fetch(`https://api.alquran.cloud/v1/surah/${surahNum}`).then(r=>r.json()),
+        fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/en.sahih`).then(r=>r.json())
+      ]);
+      ayahsRaw = ar.data.ayahs.map(a => ({...a, surahNumber: surahNum}));
+      transRaw = en.data.ayahs;
+    } else {
+      // Juz: fetch from alquran.cloud juz endpoint
+      const [ar, en] = await Promise.all([
+        fetch(`https://api.alquran.cloud/v1/juz/${juzNum}/quran-uthmani`).then(r=>r.json()),
+        fetch(`https://api.alquran.cloud/v1/juz/${juzNum}/en.sahih`).then(r=>r.json())
+      ]);
+      ayahsRaw = ar.data.ayahs.map(a => ({
+        text: a.text,
+        numberInSurah: a.numberInSurah,
+        surahNumber: a.surah.number,
+        surahName: a.surah.name,
+        surahEnglish: a.surah.englishName,
+        number: a.number
+      }));
+      transRaw = en.data.ayahs;
+    }
+
+    currentAyahs = ayahsRaw;
+    currentTrans = transRaw;
+
+    // Render
+    scroll.innerHTML = '';
+    let lastSurah = -1;
+
+    ayahsRaw.forEach((ayah, i) => {
+      // Surah divider for juz mode
+      if (juzNum && ayah.surahNumber !== lastSurah) {
+        lastSurah = ayah.surahNumber;
+        const divider = document.createElement('div');
+        divider.style.cssText = `
+          text-align:center; padding:20px 0 10px;
+          font-family:'Amiri Quran',serif; font-size:20px;
+          color:var(--gold); border-top: 1px solid var(--border);
+          margin-top:${i===0?'0':'10px'};
+        `;
+        divider.innerHTML = `
+          <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--text-dim);letter-spacing:2px;margin-bottom:6px">
+            SURAH ${ayah.surahNumber} · ${(ayah.surahEnglish||'').toUpperCase()}
+          </div>
+          <div>${ayah.surahName || ''}</div>
+        `;
+        scroll.appendChild(divider);
+
+        // Bismillah (not for Surah 9)
+        if (ayah.surahNumber !== 9 && ayah.numberInSurah === 1) {
+          const bism = document.createElement('div');
+          bism.className = 'bismillah-text';
+          bism.textContent = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+          scroll.appendChild(bism);
+        }
+      }
+
+      // Bismillah for surah mode
+      if (surahNum && i === 0 && surahNum !== 9) {
+        const bism = document.createElement('div');
+        bism.className = 'bismillah-text';
+        bism.textContent = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+        scroll.appendChild(bism);
+      }
+
+      const isBk = bookmarks.includes(`${ayah.surahNumber}:${ayah.numberInSurah}`);
+      const card = document.createElement('div');
+      card.className = 'ayah-card';
+      card.id = `ayah-card-${i}`;
+      card.style.animationDelay = `${Math.min(i * 0.03, 0.5)}s`;
+      card.innerHTML = `
+        <div class="ayah-top">
+          <div class="ayah-num">${ayah.numberInSurah}</div>
+          <div class="ayah-acts">
+            <div class="ayah-act ${isBk?'bk-active':''}" onclick="toggleBk(${ayah.surahNumber},${ayah.numberInSurah},this)">🔖</div>
+            <div class="ayah-act" onclick="playFromIdx(${i})">▶</div>
+          </div>
+        </div>
+        <div class="ayah-arabic">${ayah.text}</div>
+        <div class="ayah-trans">${transRaw[i]?.text || ''}</div>
+      `;
+      scroll.appendChild(card);
+    });
+
+  } catch(e) {
+    scroll.innerHTML = `<div class="loading"><div style="font-size:32px">⚠️</div><div class="loading-text">FAILED TO LOAD</div></div>`;
+    showToast('Check internet connection');
+  }
+}
+
+// ── AUDIO ──
+function playFromIdx(idx) {
+  currentAyahIdx = idx;
+  playCurrentAyah();
+}
+
+function playCurrentAyah() {
+  if (!currentAyahs.length) return;
+  const ayah = currentAyahs[currentAyahIdx];
+  const surahPad = String(ayah.surahNumber).padStart(3, '0');
+  const ayahPad = String(ayah.numberInSurah).padStart(3, '0');
+  const url = `https://everyayah.com/data/Alafasy_128kbps/${surahPad}${ayahPad}.mp3`;
+
+  audioEl.src = url;
+  audioEl.play()
+    .then(() => {
+      isPlaying = true;
+      document.getElementById('playBtn').textContent = '⏸';
+      document.getElementById('audioLabel').textContent =
+        `Ayah ${ayah.numberInSurah} ${ayah.surahName ? '· ' + ayah.surahName : ''}`;
+      highlightAyah(currentAyahIdx);
+    })
+    .catch(() => showToast('Audio unavailable'));
+}
+
+audioEl.addEventListener('ended', () => {
+  currentAyahIdx++;
+  if (currentAyahIdx < currentAyahs.length) {
+    playCurrentAyah();
+  } else {
+    isPlaying = false;
+    document.getElementById('playBtn').textContent = '▶';
+    document.getElementById('audioLabel').textContent = 'Completed ✦';
+    showToast('Recitation complete ✦');
+  }
+});
+
+audioEl.addEventListener('timeupdate', () => {
+  if (!audioEl.duration) return;
+  const pct = (audioEl.currentTime / audioEl.duration) * 100;
+  document.getElementById('audioFill').style.width = pct + '%';
+  document.getElementById('audioTime').textContent = fmt(audioEl.currentTime);
+  document.getElementById('audioDur').textContent = fmt(audioEl.duration);
+});
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+function togglePlay() {
+  if (!currentAyahs.length) return;
+  if (isPlaying) {
+    audioEl.pause();
+    isPlaying = false;
+    document.getElementById('playBtn').textContent = '▶';
+  } else {
+    if (audioEl.src && audioEl.currentTime > 0) {
+      audioEl.play();
+      isPlaying = true;
+      document.getElementById('playBtn').textContent = '⏸';
+    } else {
+      playCurrentAyah();
+    }
+  }
+}
+
+function prevAyah() {
+  if (currentAyahIdx > 0) { currentAyahIdx--; playCurrentAyah(); }
+}
+function nextAyah() {
+  if (currentAyahIdx < currentAyahs.length - 1) { currentAyahIdx++; playCurrentAyah(); }
+}
+
+function seekAudio(e) {
+  if (!audioEl.duration) return;
+  const bar = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - bar.left) / bar.width;
+  audioEl.currentTime = pct * audioEl.duration;
+}
+
+function highlightAyah(idx) {
+  document.querySelectorAll('.ayah-card').forEach(c => c.classList.remove('active-ayah'));
+  const card = document.getElementById(`ayah-card-${idx}`);
+  if (card) {
+    card.classList.add('active-ayah');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// ── BOOKMARKS ──
+function toggleBk(surah, ayah, el) {
+  const key = `${surah}:${ayah}`;
+  const idx = bookmarks.indexOf(key);
+  if (idx >= 0) {
+    bookmarks.splice(idx, 1);
+    el.classList.remove('bk-active');
+    showToast('Bookmark removed');
+  } else {
+    bookmarks.push(key);
+    el.classList.add('bk-active');
+    showToast('Ayah bookmarked ✦');
+  }
+  localStorage.setItem('nur_bookmarks', JSON.stringify(bookmarks));
+}
+
+init();
+</script>
+</body>
+</html>
